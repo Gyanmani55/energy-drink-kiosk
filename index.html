@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EnergyRush Kiosk</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background: #101218;
+            color: white;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, #ff1744, #7b1fa2);
+            padding: 25px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 38px;
+            letter-spacing: 2px;
+        }
+
+        header p {
+            margin-top: 8px;
+            color: #eeeeee;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 25px;
+        }
+
+        .main {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+        }
+
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .product {
+            background: #1b1e27;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.35);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .product:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(255, 23, 68, 0.3);
+        }
+
+        .can {
+            width: 80px;
+            height: 150px;
+            margin: 0 auto 15px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 15px;
+            box-shadow: inset -8px 0 10px rgba(0,0,0,0.25);
+        }
+
+        .red {
+            background: linear-gradient(90deg, #ff1744, #b71c1c);
+        }
+
+        .blue {
+            background: linear-gradient(90deg, #2196f3, #0d47a1);
+        }
+
+        .green {
+            background: linear-gradient(90deg, #00c853, #1b5e20);
+        }
+
+        .orange {
+            background: linear-gradient(90deg, #ff9800, #e65100);
+        }
+
+        .purple {
+            background: linear-gradient(90deg, #ab47bc, #4a148c);
+        }
+
+        .product h3 {
+            margin-bottom: 8px;
+        }
+
+        .price {
+            color: #00e676;
+            font-size: 22px;
+            font-weight: bold;
+            margin: 10px;
+        }
+
+        button {
+            border: none;
+            cursor: pointer;
+            border-radius: 8px;
+            padding: 12px 18px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .add-btn {
+            background: #ff1744;
+            color: white;
+            width: 100%;
+        }
+
+        .add-btn:hover {
+            background: #d50000;
+        }
+
+        .cart {
+            background: #1b1e27;
+            border-radius: 15px;
+            padding: 20px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .cart h2 {
+            margin-bottom: 20px;
+            color: #ff1744;
+        }
+
+        #cartItems {
+            min-height: 100px;
+        }
+
+        .cart-item {
+            border-bottom: 1px solid #333642;
+            padding: 12px 0;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .cart-item-name {
+            font-weight: bold;
+        }
+
+        .quantity {
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        .cart-total {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 2px solid #333642;
+            display: flex;
+            justify-content: space-between;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .checkout {
+            margin-top: 20px;
+            width: 100%;
+            background: #00c853;
+            color: white;
+            font-size: 18px;
+        }
+
+        .checkout:hover {
+            background: #00a844;
+        }
+
+        .clear {
+            margin-top: 10px;
+            width: 100%;
+            background: #444754;
+            color: white;
+        }
+
+        .clear:hover {
+            background: #5a5e6c;
+        }
+
+        .empty {
+            color: #888;
+            text-align: center;
+            padding: 25px 5px;
+        }
+
+        footer {
+            text-align: center;
+            color: #777;
+            padding: 30px;
+            margin-top: 30px;
+        }
+
+        /* Checkout popup */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.75);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: #1b1e27;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .modal-content h2 {
+            color: #00e676;
+            margin-bottom: 15px;
+        }
+
+        .payment-button {
+            width: 100%;
+            margin-top: 10px;
+            background: #2196f3;
+            color: white;
+        }
+
+        .close-button {
+            width: 100%;
+            margin-top: 10px;
+            background: #444754;
+            color: white;
+        }
+
+        @media (max-width: 800px) {
+            .main {
+                grid-template-columns: 1fr;
+            }
+
+            .cart {
+                position: static;
+            }
+
+            header h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>⚡ ENERGYRUSH</h1>
+    <p>Choose your energy. Grab your drink.</p>
+</header>
+
+<div class="container">
+
+    <div class="main">
+
+        <section>
+            <h2 style="margin-bottom:20px;">Choose Your Drink</h2>
+
+            <div class="products">
+
+                <div class="product">
+                    <div class="can red">ENERGY<br>RUSH</div>
+                    <h3>EnergyRush Original</h3>
+                    <p>Classic energy flavor</p>
+                    <div class="price">$2.99</div>
+                    <button class="add-btn"
+                            onclick="addToCart('EnergyRush Original', 2.99)">
+                        Add to Cart
+                    </button>
+                </div>
+
+                <div class="product">
+                    <div class="can blue">ENERGY<br>RUSH</div>
+                    <h3>Blue Blast</h3>
+                    <p>Cool berry flavor</p>
+                    <div class="price">$3.29</div>
+                    <button class="add-btn"
+                            onclick="addToCart('Blue Blast', 3.29)">
+                        Add to Cart
+                    </button>
+                </div>
+
+                <div class="product">
+                    <div class="can green">ENERGY<br>RUSH</div>
+                    <h3>Tropical Green</h3>
+                    <p>Tropical citrus flavor</p>
+                    <div class="price">$3.19</div>
+                    <button class="add-btn"
+                            onclick="addToCart('Tropical Green', 3.19)">
+                        Add to Cart
+                    </button>
+                </div>
+
+                <div class="product">
+                    <div class="can orange">ENERGY<br>RUSH</div>
+                    <h3>Orange Charge</h3>
+                    <p>Orange citrus flavor</p>
+                    <div class="price">$3.09</div>
+                    <button class="add-btn"
+                            onclick="addToCart('Orange Charge', 3.09)">
+                        Add to Cart
+                    </button>
+                </div>
+
+                <div class="product">
+                    <div class="can purple">ENERGY<br>RUSH</div>
+                    <h3>Berry Power</h3>
+                    <p>Mixed berry flavor</p>
+                    <div class="price">$3.49</div>
+                    <button class="add-btn"
+                            onclick="addToCart('Berry Power', 3.49)">
+                        Add to Cart
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <aside class="cart">
+
+            <h2>🛒 Your Order</h2>
+
+            <div id="cartItems">
+                <div class="empty">
+                    Your cart is empty.
+                </div>
+            </div>
+
+            <div class="cart-total">
+                <span>Total</span>
+                <span id="total">$0.00</span>
+            </div>
+
+            <button class="checkout" onclick="openCheckout()">
+                Checkout
+            </button>
+
+            <button class="clear" onclick="clearCart()">
+                Clear Order
+            </button>
+
+        </aside>
+
+    </div>
+
+</div>
+
+<footer>
+    EnergyRush Kiosk • Please enjoy responsibly.
+</footer>
+
+<!-- Checkout Modal -->
+
+<div class="modal" id="checkoutModal">
+
+    <div class="modal-content">
+
+        <h2>Order Ready!</h2>
+
+        <p id="checkoutMessage">
+            Your order is ready.
+        </p>
+
+        <button class="payment-button" onclick="completePurchase()">
+            💳 Pay Now
+        </button>
+
+        <button class="close-button" onclick="closeCheckout()">
+            Cancel
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+    let cart = [];
+
+    function addToCart(name, price) {
+
+        const existing = cart.find(item => item.name === name);
+
+        if (existing) {
+            existing.quantity++;
+        } else {
+            cart.push({
+                name: name,
+                price: price,
+                quantity: 1
+            });
+        }
+
+        updateCart();
+    }
+
+    function updateCart() {
+
+        const cartItems = document.getElementById("cartItems");
+        const totalElement = document.getElementById("total");
+
+        cartItems.innerHTML = "";
+
+        if (cart.length === 0) {
+
+            cartItems.innerHTML =
+                '<div class="empty">Your cart is empty.</div>';
+
+            totalElement.textContent = "$0.00";
+            return;
+        }
+
+        let total = 0;
+
+        cart.forEach((item, index) => {
+
+            const itemTotal = item.price * item.quantity;
+            total += itemTotal;
+
+            const div = document.createElement("div");
+
+            div.className = "cart-item";
+
+            div.innerHTML = `
+                <div>
+                    <div class="cart-item-name">${item.name}</div>
+                    <div class="quantity">
+                        ${item.quantity} × $${item.price.toFixed(2)}
+                    </div>
+                </div>
+
+                <div>
+                    $${itemTotal.toFixed(2)}
+                    <br>
+                    <button
+                        onclick="removeItem(${index})"
+                        style="background:none;color:#ff1744;padding:3px;">
+                        Remove
+                    </button>
+                </div>
+            `;
+
+            cartItems.appendChild(div);
+        });
+
+        totalElement.textContent = "$" + total.toFixed(2);
+    }
+
+    function removeItem(index) {
+
+        if (cart[index].quantity > 1) {
+            cart[index].quantity--;
+        } else {
+            cart.splice(index, 1);
+        }
+
+        updateCart();
+    }
+
+    function clearCart() {
+
+        cart = [];
+        updateCart();
+    }
+
+    function getTotal() {
+
+        return cart.reduce(
+            (total, item) =>
+                total + item.price * item.quantity,
+            0
+        );
+    }
+
+    function openCheckout() {
+
+        if (cart.length === 0) {
+            alert("Please select a drink first.");
+            return;
+        }
+
+        document.getElementById("checkoutMessage").textContent =
+            "Your total is $" + getTotal().toFixed(2) +
+            ". Choose Pay Now to complete this demo purchase.";
+
+        document.getElementById("checkoutModal").style.display = "flex";
+    }
+
+    function closeCheckout() {
+
+        document.getElementById("checkoutModal").style.display = "none";
+    }
+
+    function completePurchase() {
+
+        alert(
+            "Thank you for your purchase!\n\n" +
+            "Total: $" + getTotal().toFixed(2)
+        );
+
+        cart = [];
+
+        updateCart();
+
+        closeCheckout();
+    }
+
+</script>
+
+</body>
+</html>
